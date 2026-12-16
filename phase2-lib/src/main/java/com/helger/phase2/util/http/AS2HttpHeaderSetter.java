@@ -53,6 +53,23 @@ public final class AS2HttpHeaderSetter
   private final boolean m_bQuoteHeaderValues;
 
   /**
+   * Constructor with debug support. HTTP header values are not quoted.
+   *
+   * @param aConn
+   *        The HTTP URL connection to use. May not be <code>null</code>.
+   * @param aOutgoingDumper
+   *        An optional outgoing dumper, that will also receive all the headers. May be
+   *        <code>null</code>.
+   * @since 6.3.3
+   */
+  public AS2HttpHeaderSetter (@NonNull final AS2HttpClient aConn, @Nullable final IHTTPOutgoingDumper aOutgoingDumper)
+  {
+    m_aConn = ValueEnforcer.notNull (aConn, "Connection");
+    m_aOutgoingDumper = aOutgoingDumper;
+    m_bQuoteHeaderValues = false;
+  }
+
+  /**
    * Constructor with debug support
    *
    * @param aConn
@@ -64,7 +81,12 @@ public final class AS2HttpHeaderSetter
    *        <code>true</code> if HTTP header values should be automatically quoted,
    *        <code>false</code> if not. This might be an interoperability issue. The receiving side
    *        must be able to unquote according to RFC 2616.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement. Use {@link #AS2HttpHeaderSetter(AS2HttpClient, IHTTPOutgoingDumper)}
+   *             instead.
    */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public AS2HttpHeaderSetter (@NonNull final AS2HttpClient aConn,
                               @Nullable final IHTTPOutgoingDumper aOutgoingDumper,
                               final boolean bQuoteHeaderValues)
@@ -74,11 +96,13 @@ public final class AS2HttpHeaderSetter
     m_bQuoteHeaderValues = bQuoteHeaderValues;
   }
 
+  @SuppressWarnings ("removal")
   public void setHttpHeader (@NonNull final String sName, @NonNull final String sValue)
   {
-    // Ensure automatic quoting is used.
+    // Ensure the value is unified (and optionally quoted).
     // The underlying HttpClient does not do this automatically
-    final String sUnifiedValue = HttpHeaderMap.getUnifiedValue (sValue, m_bQuoteHeaderValues);
+    final String sUnifiedValue = m_bQuoteHeaderValues ? HttpHeaderMap.getUnifiedValue (sValue, true)
+                                                      : HttpHeaderMap.getUnifiedValue (sValue);
     m_aConn.setHttpHeader (sName, sUnifiedValue);
 
     if (m_aOutgoingDumper != null)

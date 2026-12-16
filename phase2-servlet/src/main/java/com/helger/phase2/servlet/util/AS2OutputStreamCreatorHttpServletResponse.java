@@ -42,8 +42,32 @@ public class AS2OutputStreamCreatorHttpServletResponse implements IAS2HttpRespon
   private final HttpServletResponse m_aHttpResponse;
   private final boolean m_bQuoteHeaderValues;
 
-  public AS2OutputStreamCreatorHttpServletResponse (@NonNull final HttpServletResponse aHttpResponse,
-                                                    final boolean bQuoteHeaderValues)
+  /**
+   * Constructor. HTTP header values are not quoted.
+   *
+   * @param aHttpResponse
+   *        The HTTP servlet response to write to. May not be <code>null</code>.
+   * @since 6.3.3
+   */
+  public AS2OutputStreamCreatorHttpServletResponse (@NonNull final HttpServletResponse aHttpResponse)
+  {
+    m_aHttpResponse = ValueEnforcer.notNull (aHttpResponse, "HttpResponse");
+    m_bQuoteHeaderValues = false;
+  }
+
+  /**
+   * Constructor
+   *
+   * @param aHttpResponse
+   *        The HTTP servlet response to write to. May not be <code>null</code>.
+   * @param bQuoteHeaderValues
+   *        <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement. Use {@link #AS2OutputStreamCreatorHttpServletResponse(HttpServletResponse)} instead.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
+  public AS2OutputStreamCreatorHttpServletResponse (@NonNull final HttpServletResponse aHttpResponse, final boolean bQuoteHeaderValues)
   {
     m_aHttpResponse = ValueEnforcer.notNull (aHttpResponse, "HttpResponse");
     m_bQuoteHeaderValues = bQuoteHeaderValues;
@@ -52,10 +76,23 @@ public class AS2OutputStreamCreatorHttpServletResponse implements IAS2HttpRespon
   /**
    * @return <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
    * @since 4.4.4
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
    */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final boolean isQuoteHeaderHeaderValues ()
   {
     return m_bQuoteHeaderValues;
+  }
+
+  @SuppressWarnings ("removal")
+  private void _addAllHeaders (@NonNull final HttpHeaderMap aHeaders)
+  {
+    if (m_bQuoteHeaderValues)
+      aHeaders.forEachSingleHeader (m_aHttpResponse::addHeader, true, true);
+    else
+      aHeaders.forEachSingleHeader (m_aHttpResponse::addHeader, true);
   }
 
   public void sendHttpResponse (@Nonnegative final int nHttpResponseCode,
@@ -66,7 +103,7 @@ public class AS2OutputStreamCreatorHttpServletResponse implements IAS2HttpRespon
     m_aHttpResponse.setStatus (nHttpResponseCode);
 
     // Add headers (unify always)
-    aHeaders.forEachSingleHeader ((k, v) -> m_aHttpResponse.addHeader (k, v), true, m_bQuoteHeaderValues);
+    _addAllHeaders (aHeaders);
 
     // Write response body
     final OutputStream aOS = StreamHelper.getBuffered (m_aHttpResponse.getOutputStream ());

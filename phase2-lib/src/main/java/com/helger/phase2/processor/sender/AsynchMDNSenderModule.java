@@ -112,11 +112,11 @@ public class AsynchMDNSenderModule extends AbstractHttpSenderModule
       aHeaderMap.setHeader (CHttpHeader.CONNECTION, CAS2Header.DEFAULT_CONNECTION);
       aHeaderMap.setHeader (CHttpHeader.USER_AGENT, CAS2Header.DEFAULT_USER_AGENT);
 
-      final boolean bQuoteHeaderValues = isQuoteHeaderValues ();
-      final AS2HttpHeaderSetter aHeaderSetter = new AS2HttpHeaderSetter (aConn, aOutgoingDumper, bQuoteHeaderValues);
+      @SuppressWarnings ("removal")
+      final AS2HttpHeaderSetter aHeaderSetter = new AS2HttpHeaderSetter (aConn, aOutgoingDumper, isQuoteHeaderValues ());
       // Copy all the header from mdn to the RequestProperties of conn
       // Unification needed, because original MDN headers may contain newlines
-      aHeaderMap.forEachSingleHeader (aHeaderSetter::setHttpHeader, true, false);
+      aHeaderMap.forEachSingleHeader (aHeaderSetter::setHttpHeader, true);
 
       if (aOutgoingDumper != null)
         aOutgoingDumper.finishedHeaders ();

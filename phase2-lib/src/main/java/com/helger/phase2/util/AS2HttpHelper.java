@@ -87,8 +87,8 @@ public final class AS2HttpHelper
   public static InternetHeaders getAsInternetHeaders (@NonNull final HttpHeaderMap aHeaders)
   {
     final InternetHeaders ret = new InternetHeaders ();
-    // No unification/no masking
-    aHeaders.forEachSingleHeader (ret::addHeader, false, false);
+    // No unification
+    aHeaders.forEachSingleHeader (ret::addHeader, false);
     return ret;
   }
 }

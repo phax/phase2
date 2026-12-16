@@ -78,14 +78,28 @@ public abstract class AbstractHttpSenderModule extends AbstractSenderModule
   public static final String ATTR_CONNECT_TIMEOUT = "connecttimeout";
   /** Attribute name for read timeout in milliseconds */
   public static final String ATTR_RESPONSE_TIMEOUT = "responsetimeout";
-  /** Attribute name for quoting header values (boolean) */
+  /**
+   * Attribute name for quoting header values (boolean)
+   *
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public static final String ATTR_QUOTE_HEADER_VALUES = "quoteheadervalues";
 
   /** Default connection timeout: 60 seconds */
   public static final Timeout DEFAULT_CONNECT_TIMEOUT = Timeout.ofSeconds (60);
   /** Default read timeout: 60 seconds */
   public static final Timeout DEFAULT_RESPONSE_TIMEOUT = Timeout.ofSeconds (60);
-  /** Default quote header values: false */
+  /**
+   * Default quote header values: false
+   *
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public static final boolean DEFAULT_QUOTE_HEADER_VALUES = false;
 
   private static final Logger LOGGER = LoggerFactory.getLogger (AbstractHttpSenderModule.class);
@@ -233,11 +247,26 @@ public abstract class AbstractHttpSenderModule extends AbstractSenderModule
       attrs ().putIn (ATTR_RESPONSE_TIMEOUT, nMS);
   }
 
+  /**
+   * @return <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final boolean isQuoteHeaderValues ()
   {
     return attrs ().getAsBoolean (ATTR_QUOTE_HEADER_VALUES, DEFAULT_QUOTE_HEADER_VALUES);
   }
 
+  /**
+   * @param bQuoteHeaderValues
+   *        <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final void setQuoteHeaderValues (final boolean bQuoteHeaderValues)
   {
     attrs ().putIn (ATTR_QUOTE_HEADER_VALUES, bQuoteHeaderValues);

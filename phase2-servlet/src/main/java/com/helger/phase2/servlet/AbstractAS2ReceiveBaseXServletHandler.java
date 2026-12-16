@@ -150,6 +150,14 @@ public abstract class AbstractAS2ReceiveBaseXServletHandler implements IXServlet
     m_aHttpIncomingDumper = aHttpIncomingDumper;
   }
 
+  /**
+   * @return <code>true</code> if HTTP header values of the response should be quoted,
+   *         <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   protected abstract boolean isQuoteHeaderValues ();
 
   /**
@@ -200,9 +208,9 @@ public abstract class AbstractAS2ReceiveBaseXServletHandler implements IXServlet
     aMsg.headers ().setAllHeaders (aRequestScope.headers ());
 
     // Build the handler that performs the response handling
-    final boolean bQuoteHeaderValues = isQuoteHeaderValues ();
+    @SuppressWarnings ("removal")
     final AS2OutputStreamCreatorHttpServletResponse aResponseHandler = new AS2OutputStreamCreatorHttpServletResponse (aHttpResponse,
-                                                                                                                      bQuoteHeaderValues);
+                                                                                                                      isQuoteHeaderValues ());
 
     // Read the S/MIME content in a byte array - memory!
     // Chunked encoding was already handled, so read "as-is"

@@ -379,6 +379,13 @@ public class AS2Client
                              @NonNull final IMessage aMsg)
   {}
 
+  @SuppressWarnings ("removal")
+  private static void _setQuoteHeaderValues (@NonNull final AS2SenderModule aSender,
+                                             @NonNull final AS2ClientSettings aSettings)
+  {
+    aSender.setQuoteHeaderValues (aSettings.isQuoteHeaderValues ());
+  }
+
   /**
    * Send the AS2 message synchronously
    *
@@ -454,7 +461,7 @@ public class AS2Client
         // Set connect and read timeout
         aSender.setConnectTimeoutMilliseconds (aSettings.getConnectTimeout ().toMilliseconds ());
         aSender.setResponseTimeoutMilliseconds (aSettings.getResponseTimeout ().toMilliseconds ());
-        aSender.setQuoteHeaderValues (aSettings.isQuoteHeaderValues ());
+        _setQuoteHeaderValues (aSender, aSettings);
         // Don't accidentally overwrite dumper factory set by system properties
         if (aSettings.getHttpOutgoingDumperFactory () != null)
           aSender.setHttpOutgoingDumperFactory (aSettings.getHttpOutgoingDumperFactory ());

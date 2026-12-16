@@ -576,8 +576,9 @@ public class AS2MDNReceiverHandler extends AbstractReceiverHandler
     LOGGER.info ("incoming connection for receiving AsyncMDN [" + sClientInfo + "]");
 
     final AS2Message aMsg = new AS2Message ();
-    final boolean bQuoteHeaderValues = m_aReceiverModule.isQuoteHeaderValues ();
-    final IAS2HttpResponseHandler aResponseHandler = new AS2HttpResponseHandlerSocket (aSocket, bQuoteHeaderValues);
+    @SuppressWarnings ("removal")
+    final IAS2HttpResponseHandler aResponseHandler = new AS2HttpResponseHandlerSocket (aSocket,
+                                                                                       m_aReceiverModule.isQuoteHeaderValues ());
 
     // Time the transmission
     final StopWatch aSW = StopWatch.createdStarted ();

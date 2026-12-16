@@ -44,6 +44,7 @@ import com.helger.annotation.style.OverrideOnDemand;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.io.iface.IWriteToStream;
 import com.helger.base.io.stream.StreamHelper;
+import com.helger.collection.commons.ICommonsList;
 import com.helger.http.CHttp;
 import com.helger.http.EHttpVersion;
 import com.helger.http.header.HttpHeaderMap;
@@ -59,6 +60,31 @@ public class AS2HttpResponseHandlerSocket implements IAS2HttpResponseHandler
   private final Socket m_aSocket;
   private final boolean m_bQuoteHeaderValues;
 
+  /**
+   * Constructor. HTTP header values are not quoted.
+   *
+   * @param aSocket
+   *        The socket to write the response to. May not be <code>null</code>.
+   * @since 6.3.3
+   */
+  public AS2HttpResponseHandlerSocket (@NonNull final Socket aSocket)
+  {
+    m_aSocket = ValueEnforcer.notNull (aSocket, "Socket");
+    m_bQuoteHeaderValues = false;
+  }
+
+  /**
+   * Constructor
+   *
+   * @param aSocket
+   *        The socket to write the response to. May not be <code>null</code>.
+   * @param bQuoteHeaderValues
+   *        <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement. Use {@link #AS2HttpResponseHandlerSocket(Socket)} instead.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public AS2HttpResponseHandlerSocket (@NonNull final Socket aSocket, final boolean bQuoteHeaderValues)
   {
     m_aSocket = ValueEnforcer.notNull (aSocket, "Socket");
@@ -77,7 +103,11 @@ public class AS2HttpResponseHandlerSocket implements IAS2HttpResponseHandler
   /**
    * @return <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
    * @since 4.4.4
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
    */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final boolean isQuoteHeaderHeaderValues ()
   {
     return m_bQuoteHeaderValues;
@@ -100,6 +130,14 @@ public class AS2HttpResponseHandlerSocket implements IAS2HttpResponseHandler
     return StreamHelper.getBuffered (m_aSocket.getOutputStream ());
   }
 
+  @SuppressWarnings ("removal")
+  @NonNull
+  private ICommonsList <String> _getAllHeaderLines (@NonNull final HttpHeaderMap aHeaders)
+  {
+    // Unify header lines anyway
+    return m_bQuoteHeaderValues ? aHeaders.getAllHeaderLines (true, true) : aHeaders.getAllHeaderLines (true);
+  }
+
   public void sendHttpResponse (@Nonnegative final int nHttpResponseCode,
                                 @NonNull final HttpHeaderMap aHeaders,
                                 @NonNull @WillNotClose final IWriteToStream aData) throws IOException
@@ -120,7 +158,7 @@ public class AS2HttpResponseHandlerSocket implements IAS2HttpResponseHandler
       aOS.write (sHttpStatusLine.getBytes (CHttp.HTTP_CHARSET));
 
       // Add response headers (unify header lines anyway)
-      for (final String sHeaderLine : aHeaders.getAllHeaderLines (true, m_bQuoteHeaderValues))
+      for (final String sHeaderLine : _getAllHeaderLines (aHeaders))
         aOS.write ((sHeaderLine + CHttp.EOL).getBytes (CHttp.HTTP_CHARSET));
 
       // Empty line as separator

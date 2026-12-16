@@ -106,6 +106,8 @@ public abstract class AbstractAS2MDNReceiveXServletHandler extends AbstractAS2Re
   }
 
   @Override
+  @Deprecated (forRemoval = true, since = "6.3.3")
+  @SuppressWarnings ("removal")
   protected final boolean isQuoteHeaderValues ()
   {
     return m_aReceiver.isQuoteHeaderValues ();

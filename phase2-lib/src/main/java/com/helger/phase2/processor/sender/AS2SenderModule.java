@@ -909,8 +909,9 @@ public class AS2SenderModule extends AbstractHttpSenderModule
 
       LOGGER.info ("Connecting to " + sUrl + aMsg.getLoggingText ());
 
-      final boolean bQuoteHeaderValues = isQuoteHeaderValues ();
-      updateHttpHeaders (new AS2HttpHeaderSetter (aConn, aOutgoingDumper, bQuoteHeaderValues), aMsg);
+      @SuppressWarnings ("removal")
+      final AS2HttpHeaderSetter aHeaderSetter = new AS2HttpHeaderSetter (aConn, aOutgoingDumper, isQuoteHeaderValues ());
+      updateHttpHeaders (aHeaderSetter, aMsg);
 
       if (aOutgoingDumper != null)
         aOutgoingDumper.finishedHeaders ();

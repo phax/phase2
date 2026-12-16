@@ -96,7 +96,15 @@ public class AS2ClientSettings
   public static final Timeout DEFAULT_CONNECT_TIMEOUT = AbstractHttpSenderModule.DEFAULT_CONNECT_TIMEOUT;
   /** Default read timeout: 60 seconds */
   public static final Timeout DEFAULT_RESPONSE_TIMEOUT = AbstractHttpSenderModule.DEFAULT_RESPONSE_TIMEOUT;
-  /** Default quote header values: false */
+  /**
+   * Default quote header values: false
+   *
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @SuppressWarnings ("removal")
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public static final boolean DEFAULT_QUOTE_HEADER_VALUES = AbstractHttpSenderModule.DEFAULT_QUOTE_HEADER_VALUES;
 
   private IKeyStoreType m_aKeyStoreType = EKeyStoreType.PKCS12;
@@ -818,7 +826,11 @@ public class AS2ClientSettings
    * @return <code>true</code> if HTTP header values should be quoted according to RFC 2616,
    *         <code>false</code> if not.
    * @since 4.4.2
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
    */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final boolean isQuoteHeaderValues ()
   {
     return m_bQuoteHeaderValues;
@@ -832,8 +844,12 @@ public class AS2ClientSettings
    *        <code>true</code> if quoting should be enabled, <code>false</code> if not.
    * @return this for chaining
    * @since 4.4.2
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
    */
   @NonNull
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final AS2ClientSettings setQuoteHeaderValues (final boolean bQuoteHeaderValues)
   {
     m_bQuoteHeaderValues = bQuoteHeaderValues;

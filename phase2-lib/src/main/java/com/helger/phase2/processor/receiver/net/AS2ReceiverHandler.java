@@ -857,8 +857,9 @@ public class AS2ReceiverHandler extends AbstractReceiverHandler
     LOGGER.info ("Incoming connection " + sClientInfo);
 
     final AS2Message aMsg = createMessage (aSocket);
-    final boolean bQuoteHeaderValues = m_aReceiverModule.isQuoteHeaderValues ();
-    final IAS2HttpResponseHandler aResponseHandler = new AS2HttpResponseHandlerSocket (aSocket, bQuoteHeaderValues);
+    @SuppressWarnings ("removal")
+    final IAS2HttpResponseHandler aResponseHandler = new AS2HttpResponseHandlerSocket (aSocket,
+                                                                                       m_aReceiverModule.isQuoteHeaderValues ());
 
     // Time the transmission
     final StopWatch aSW = StopWatch.createdStarted ();

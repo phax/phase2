@@ -73,9 +73,23 @@ public abstract class AbstractActiveNetModule extends AbstractActiveReceiverModu
   public static final String DEFAULT_ERROR_FORMAT = "$date.uuuuMMddhhmmss$";
   // Since 3.0.4
   public static final String ATTR_ERROR_STORE_BODY = "errorstorebody";
-  /** Attribute name for quoting header values (boolean) */
+  /**
+   * Attribute name for quoting header values (boolean)
+   *
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public static final String ATTR_QUOTE_HEADER_VALUES = "quoteheadervalues";
-  /** Default quote header values: false */
+  /**
+   * Default quote header values: false
+   *
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public static final boolean DEFAULT_QUOTE_HEADER_VALUES = false;
 
   // Macros for responses
@@ -197,11 +211,26 @@ public abstract class AbstractActiveNetModule extends AbstractActiveReceiverModu
     attrs ().putIn (ATTR_ERROR_STORE_BODY, bErrorStoreBody);
   }
 
+  /**
+   * @return <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final boolean isQuoteHeaderValues ()
   {
     return attrs ().getAsBoolean (ATTR_QUOTE_HEADER_VALUES, DEFAULT_QUOTE_HEADER_VALUES);
   }
 
+  /**
+   * @param bQuoteHeaderValues
+   *        <code>true</code> if HTTP header values should be quoted, <code>false</code> if not.
+   * @deprecated Quoting the whole HTTP header value creates invalid header values for most
+   *             structured headers (see RFC 9110, section 5.6.4). It will be removed without
+   *             replacement.
+   */
+  @Deprecated (forRemoval = true, since = "6.3.3")
   public final void setQuoteHeaderValues (final boolean bQuoteHeaderValues)
   {
     attrs ().putIn (ATTR_QUOTE_HEADER_VALUES, bQuoteHeaderValues);
